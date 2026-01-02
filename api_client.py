@@ -46,6 +46,38 @@ class ReviewAPIClient:
         except requests.RequestException:
             return False
 
+    def fetch_by_pmid(self, pmid: str) -> dict[str, Any]:
+        """
+        Fetch a source document by PMID.
+
+        POST /v1/sources/fetch/pmid
+        """
+        response = requests.post(
+            f"{self.base_url}/v1/sources/fetch/pmid",
+            json={"pmid": pmid},
+            timeout=60.0,  # Longer timeout for fetching
+        )
+        if response.status_code == 404:
+            raise APIError(f"Source with PMID {pmid} not found")
+        response.raise_for_status()
+        return response.json()
+
+    def extract_candidates(
+        self, source_id: str, min_terms: int = 1
+    ) -> dict[str, Any]:
+        """
+        Extract claim candidates from a source.
+
+        POST /v1/candidates/extract
+        """
+        response = requests.post(
+            f"{self.base_url}/v1/candidates/extract",
+            json={"source_id": source_id, "min_terms": min_terms},
+            timeout=60.0,
+        )
+        response.raise_for_status()
+        return response.json()
+
     def get_pending_queue(self, limit: int = 50) -> dict[str, Any]:
         """
         Get pending candidates for review.
